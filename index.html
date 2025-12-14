@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildMind AI - Founder Operating System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d9ff;
+            --accent: #a855f7;
+            --bg-dark: #0a0e27;
+            --bg-darker: #050810;
+            --glass-light: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0ff;
+            --success: #10b981;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, var(--bg-darker) 0%, #1a1f3a 50%, #0a0e27 100%);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 80px;
+            background: rgba(10, 14, 39, 0.6);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            gap: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-item {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--text-secondary);
+            font-size: 22px;
+            position: relative;
+        }
+
+        .sidebar-item:hover {
+            background: var(--glass-light);
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(168, 85, 247, 0.2));
+            color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* MAIN AREA */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* STATUS BAR */
+        .status-bar {
+            height: 60px;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(10, 14, 39, 0.4);
+            backdrop-filter: blur(10px);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                box-shadow: 0 0 10px var(--primary);
+            }
+            50% {
+                opacity: 0.5;
+                box-shadow: 0 0 20px var(--primary);
+            }
+        }
+
+        .status-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            height: 20px;
+            overflow: hidden;
+        }
+
+        .typing {
+            animation: typing-cursor 0.6s infinite;
+        }
+
+        @keyframes typing-cursor {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .launch-toggle {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .toggle-switch {
+            width: 40px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 11px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .toggle-switch.active::after {
+            left: 20px;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 9px;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        /* CONTENT AREA */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .content::-webkit-scrollbar-thumb {
+            background: rgba(0, 217, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        /* ANIMATED AI CORE */
+        .ai-core-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-core-orb {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(0, 217, 255, 0.4), rgba(168, 85, 247, 0.2));
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            animation: orb-float 4s ease-in-out infinite;
+            box-shadow: 
+                0 0 40px rgba(0, 217, 255, 0.4),
+                inset -20px -20px 60px rgba(0, 0, 0, 0.5),
+                inset 20px 20px 60px rgba(168, 85, 247, 0.2);
+        }
+
+        @keyframes orb-float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        .ai-core-ring {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 50%;
+            animation: ring-spin 8s linear infinite;
+        }
+
+        @keyframes ring-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .ai-core-ring:nth-child(2) {
+            width: 140px;
+            height: 140px;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            animation: ring-spin-reverse 6s linear infinite;
+        }
+
+        @keyframes ring-spin-reverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .ai-core-icon {
+            position: absolute;
+            font-size: 48px;
+            z-index: 10;
+            animation: icon-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes icon-glow {
+            0%, 100% { 
+                text-shadow: 0 0 20px rgba(0, 217, 255, 0.6);
+                opacity: 0.8;
+            }
+            50% { 
+                text-shadow: 0 0 40px rgba(0, 217, 255, 0.8);
+                opacity: 1;
+            }
+        }
+
+        /* WELCOME TEXT */
+        .welcome-section {
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .welcome-title {
+            font-size: 42px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fade-in-up 1s ease-out;
+        }
+
+        @keyframes fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            animation: fade-in-up 1s ease-out 0.2s both;
+        }
+
+        .status-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 20px;
+            background: var(--glass-light);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            animation: fade-in-up 1s ease-out 0.4s both;
+        }
+
+        .message-line {
+            font-size: 13px;
+            color: var(--text-secondary);
+            opacity: 0;
+            animation: type-in 0.5s ease-out forwards;
+        }
+
+        .message-line:nth-child(1) { animation-delay: 0.6s; }
+        .message-line:nth-child(2) { animation-delay: 1.2s; }
+
+        @keyframes type-in {
+            from {
+                opacity: 0;
+                width: 0;
+            }
+            to {
+                opacity: 1;
+                width: 100%;
+            }
+        }
+
+        /* FORM SECTION */
+        .form-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--glass-light);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            animation: fade-in-up 0.8s ease-out;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 217, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ROADMAP SECTION */
+        .roadmap-container {
+            width: 100%;
+            max-width: 800px;
+            animation: fade-in-up 0.8s ease-out;
+        }
+
+        .roadmap-title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .roadmap-timeline {
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .roadmap-timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary), var(--accent));
+            transform: translateX(-1px);
+        }
+
+        .day-card {
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fade-in-up 0.6s ease-out forwards;
+            position: relative;
+        }
+
+        .day-card:nth-child(1) { animation-delay: 0s; }
+        .day-card:nth-child(2) { animation-delay: 0.1s; }
+        .day-card:nth-child(3) { animation-delay: 0.2s; }
+        .day-card:nth-child(4) { animation-delay: 0.3s; }
+        .day-card:nth-child(5) { animation-delay: 0.4s; }
+        .day-card:nth-child(6) { animation-delay: 0.5s; }
+        .day-card:nth-child(7) { animation-delay: 0.6s; }
+
+        .day-card-inner {
+            width: calc(50% - 20px);
+            margin-left: 0;
+            position: relative;
+        }
+
+        .day-card:nth-child(odd) .day-card-inner {
+            margin-left: auto;
+            margin-right: 40px;
+        }
+
+        .day-card:nth-child(even) .day-card-inner {
+            margin-right: auto;
+            margin-left: 40px;
+        }
+
+        .day-dot {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: var(--primary);
+            border: 2px solid var(--bg-dark);
+            border-radius: 50%;
+            left: 50%;
+            top: 20px;
+            transform: translateX(-50%);
+            z-index: 10;
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .day-card-content {
+            background: var(--glass-light);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .day-card-content:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 217, 255, 0.5);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.15);
+        }
+
+        .day-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .day-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .day-insight {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .checklist-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .checklist-checkbox:hover {
+            border-color: var(--primary);
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        .checklist-checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        .progress-ring {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 217, 255, 0.1);
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 12px;
+        }
+
+        /* BUTTON */
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-large {
+            padding: 16px 40px;
+            font-size: 14px;
+            width: auto;
+            margin-top: 0;
+        }
+
+        /* EXPORT GRID */
+        .export-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .export-card {
+            background: var(--glass-light);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .export-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 217, 255, 0.5);
+            transform: translateY(-4px);
+        }
+
+        .export-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .export-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .export-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* FINAL MESSAGE */
+        .final-message {
+            text-align: center;
+            max-width: 500px;
+            animation: fade-in-up 0.8s ease-out;
+        }
+
+        .final-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .final-desc {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* LAUNCH BEAM ANIMATION */
+        .launch-beam {
+            position: absolute;
+            width: 2px;
+            height: 0;
+            background: linear-gradient(180deg, var(--primary), transparent);
+            left: 50%;
+            bottom: 0;
+            animation: beam-shoot 2s ease-out forwards;
+        }
+
+        @keyframes beam-shoot {
+            from {
+                height: 0;
+                opacity: 1;
+            }
+            to {
+                height: 400px;
+                opacity: 0;
+            }
+        }
+
+        /* HIDDEN SECTIONS */
+        .section {
+            display: none;
+            animation: fade-in 0.5s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* LAUNCH MODE */
+        .launch-mode-active {
+            --text-secondary: #00d9ff;
+        }
+
+        .launch-mode-active .status-text::after {
+            content: ' • Execution Mode Active';
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                gap: 20px;
+            }
+
+            .sidebar-item {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .status-bar {
+                padding: 0 20px;
+            }
+
+            .welcome-title {
+                font-size: 28px;
+            }
+
+            .roadmap-timeline::before {
+                display: none;
+            }
+
+            .day-card-inner {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .day-dot {
+                left: 10px;
+            }
+
+            .export-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-item active" data-section="dashboard" title="Dashboard">🎯</div>
+            <div class="sidebar-item" data-section="idea" title="Idea">💡</div>
+            <div class="sidebar-item" data-section="roadmap" title="7-Day Roadmap">🗓️</div>
+            <div class="sidebar-item" data-section="product" title="Product">🚀</div>
+            <div class="sidebar-item" data-section="tech" title="Tech Stack">⚙️</div>
+            <div class="sidebar-item" data-section="pitch" title="Pitch">📊</div>
+            <div class="sidebar-item" data-section="export" title="Export">📥</div>
+        </div>
+
+        <!-- MAIN AREA -->
+        <div class="main">
+            <!-- STATUS BAR -->
+            <div class="status-bar">
+                <div class="ai-status">
+                    <div class="status-indicator"></div>
+                    <div class="status-text typing">Analyzing founder intent…</div>
+                </div>
+                <div class="launch-toggle">
+                    <span>Launch Mode</span>
+                    <div class="toggle-switch" id="launchToggle"></div>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="content">
+                <!-- DASHBOARD SECTION -->
+                <div class="section active" id="dashboard">
+                    <div class="ai-core-container">
+                        <div class="ai-core-ring"></div>
+                        <div class="ai-core-ring"></div>
+                        <div class="ai-core-orb"></div>
+                        <div class="ai-core-icon">🧠</div>
+                    </div>
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Welcome, Founder</h1>
+                        <p class="welcome-subtitle">Your company is waiting to be built.</p>
+                        <div class="status-messages">
+                            <div class="message-line">→ Analyzing founder intent…</div>
+                            <div class="message-line">→ Structuring company blueprint…</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IDEA SECTION -->
+                <div class="section" id="idea">
+                    <div style="width: 100%; max-width: 500px;">
+                        <h2 style="font-size: 32px; margin-bottom: 40px; text-align: center;">What's Your Idea?</h2>
+                        <form class="form-container" id="ideaForm">
+                            <div class="form-group">
+                                <label class="form-label">Idea Description</label>
+                                <textarea class="form-input" placeholder="Describe your startup idea..." rows="4" id="ideaDesc" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Target Users</label>
+                                <input type="text" class="form-input" placeholder="e.g., Developers, SMBs, Students" id="targetUsers" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Budget</label>
+                                <input type="text" class="form-input" placeholder="e.g., $10K - $50K" id="budget" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Timeline</label>
+                                <input type="text" class="form-input" placeholder="e.g., 3 months" id="timeline" required>
+                            </div>
+                            <button type="button" class="btn btn-large" onclick="generateCompany()">Generate Company</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ROADMAP SECTION -->
+                <div class="section" id="roadmap">
+                    <div class="roadmap-container">
+                        <h2 class="roadmap-title">7-Day Execution Blueprint</h2>
+                        <div class="roadmap-timeline">
+                            <div class="day-card">
+                                <div class="day-dot"></div>
+                                <div class="day-card-inner">
+                                    <div class="day-card-content">
+                                        <div class="day-label">Day 1</div>
+                                        <div class="day-title">Idea Validation</div>
+                                        <div class="day-insight">Validate your problem statement with 10 user interviews. Refine your positioning.</div>
+                                        <div class="checklist">
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Identify target customer segment</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Conduct 5 discovery interviews</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Document problem-solution fit</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-ring">0%</div>
+                                        <button class="btn" onclick="proceedToDay(2)">Proceed to Day 2</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="day-card">
+                                <div class="day-dot"></div>
+                                <div class="day-card-inner">
+                                    <div class="day-card-content">
+                                        <div class="day-label">Day 2</div>
+                                        <div class="day-title">MVP Definition</div>
+                                        <div class="day-insight">Define your minimum viable product with core features only. 80/20 thinking.</div>
+                                        <div class="checklist">
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>List all potential features</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Prioritize top 3 core features</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Create feature roadmap</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-ring">0%</div>
+                                        <button class="btn" onclick="proceedToDay(3)">Proceed to Day 3</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="day-card">
+                                <div class="day-dot"></div>
+                                <div class="day-card-inner">
+                                    <div class="day-card-content">
+                                        <div class="day-label">Day 3</div>
+                                        <div class="day-title">Tech Architecture</div>
+                                        <div class="day-insight">Design your tech stack. Choose proven tools over bleeding edge.</div>
+                                        <div class="checklist">
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Select frontend framework</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Choose backend & database</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Plan deployment strategy</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-ring">0%</div>
+                                        <button class="btn" onclick="proceedToDay(4)">Proceed to Day 4</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="day-card">
+                                <div class="day-dot"></div>
+                                <div class="day-card-inner">
+                                    <div class="day-card-content">
+                                        <div class="day-label">Day 4</div>
+                                        <div class="day-title">Branding & Landing</div>
+                                        <div class="day-insight">Build your brand identity and landing page. First impression matters.</div>
+                                        <div class="checklist">
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Define brand messaging</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Design landing page</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Set up email waitlist</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-ring">0%</div>
+                                        <button class="btn" onclick="proceedToDay(5)">Proceed to Day 5</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="day-card">
+                                <div class="day-dot"></div>
+                                <div class="day-card-inner">
+                                    <div class="day-card-content">
+                                        <div class="day-label">Day 5</div>
+                                        <div class="day-title">Monetization Strategy</div>
+                                        <div class="day-insight">Plan how you'll make money. Revenue models shape product decisions.</div>
+                                        <div class="checklist">
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Choose pricing model</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Calculate unit economics</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Define customer acquisition</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-ring">0%</div>
+                                        <button class="btn" onclick="proceedToDay(6)">Proceed to Day 6</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="day-card">
+                                <div class="day-dot"></div>
+                                <div class="day-card-inner">
+                                    <div class="day-card-content">
+                                        <div class="day-label">Day 6</div>
+                                        <div class="day-title">Pitch & Go-To-Market</div>
+                                        <div class="day-insight">Craft your investor pitch and GTM strategy. Tell a compelling story.</div>
+                                        <div class="checklist">
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Build pitch deck</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Draft GTM strategy</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>List target investors</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-ring">0%</div>
+                                        <button class="btn" onclick="proceedToDay(7)">Proceed to Day 7</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="day-card">
+                                <div class="day-dot"></div>
+                                <div class="day-card-inner">
+                                    <div class="day-card-content">
+                                        <div class="day-label">Day 7</div>
+                                        <div class="day-title">Launch Readiness</div>
+                                        <div class="day-insight">Final polish. Your company is ready to meet the world.</div>
+                                        <div class="checklist">
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Complete all Day 1-6 items</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Internal launch review</span>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <div class="checklist-checkbox" onclick="toggleCheck(this)"></div>
+                                                <span>Prepare 30-day execution plan</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-ring">0%</div>
+                                        <button class="btn" onclick="goToFinal()">Reveal Final Blueprint</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCT SECTION -->
+                <div class="section" id="product">
+                    <div style="width: 100%; max-width: 600px; text-align: center;">
+                        <h2 style="font-size: 32px; margin-bottom: 40px;">Product Strategy</h2>
+                        <div class="form-container" style="text-align: left;">
+                            <h3 style="color: var(--primary); margin-bottom: 16px;">Core Principles</h3>
+                            <ul style="list-style: none; gap: 12px; display: flex; flex-direction: column;">
+                                <li style="display: flex; gap: 12px;">
+                                    <span style="color: var(--primary);">✓</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">Build what customers actually need, not what you think is cool</span>
+                                </li>
+                                <li style="display: flex; gap: 12px;">
+                                    <span style="color: var(--primary);">✓</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">Iterate based on real user feedback, not assumptions</span>
+                                </li>
+                                <li style="display: flex; gap: 12px;">
+                                    <span style="color: var(--primary);">✓</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">Focus on retention metrics before growth</span>
+                                </li>
+                                <li style="display: flex; gap: 12px;">
+                                    <span style="color: var(--primary);">✓</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">Measure everything that matters</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TECH SECTION -->
+                <div class="section" id="tech">
+                    <div style="width: 100%; max-width: 600px; text-align: center;">
+                        <h2 style="font-size: 32px; margin-bottom: 40px;">Recommended Tech Stack</h2>
+                        <div class="form-container" style="text-align: left;">
+                            <h3 style="color: var(--primary); margin-bottom: 12px;">Frontend</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">React, Vue 3, or Next.js for production-ready web apps</p>
+                            
+                            <h3 style="color: var(--primary); margin-bottom: 12px;">Backend</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Node.js/Express, Python/FastAPI, or Go - proven and scalable</p>
+                            
+                            <h3 style="color: var(--primary); margin-bottom: 12px;">Database</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">PostgreSQL for relational, MongoDB for document flexibility</p>
+                            
+                            <h3 style="color: var(--primary); margin-bottom: 12px;">Infrastructure</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary);">AWS, Vercel, or Railway for reliable deployment and scaling</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PITCH SECTION -->
+                <div class="section" id="pitch">
+                    <div style="width: 100%; max-width: 600px; text-align: center;">
+                        <h2 style="font-size: 32px; margin-bottom: 40px;">Pitch Outline</h2>
+                        <div class="form-container" style="text-align: left;">
+                            <ol style="list-style: none; counter-reset: deck; gap: 16px; display: flex; flex-direction: column;">
+                                <li style="display: flex; gap: 12px; counter-increment: deck;">
+                                    <span style="color: var(--primary); font-weight: 600; min-width: 30px;">1.</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);"><strong style="color: white;">The Problem</strong> - What pain point are you solving?</span>
+                                </li>
+                                <li style="display: flex; gap: 12px; counter-increment: deck;">
+                                    <span style="color: var(--primary); font-weight: 600; min-width: 30px;">2.</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);"><strong style="color: white;">Your Solution</strong> - How do you solve it uniquely?</span>
+                                </li>
+                                <li style="display: flex; gap: 12px; counter-increment: deck;">
+                                    <span style="color: var(--primary); font-weight: 600; min-width: 30px;">3.</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);"><strong style="color: white;">Market Size</strong> - TAM / SAM / SOM breakdown</span>
+                                </li>
+                                <li style="display: flex; gap: 12px; counter-increment: deck;">
+                                    <span style="color: var(--primary); font-weight: 600; min-width: 30px;">4.</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);"><strong style="color: white;">Business Model</strong> - How do you make money?</span>
+                                </li>
+                                <li style="display: flex; gap: 12px; counter-increment: deck;">
+                                    <span style="color: var(--primary); font-weight: 600; min-width: 30px;">5.</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);"><strong style="color: white;">Traction</strong> - What have you achieved so far?</span>
+                                </li>
+                                <li style="display: flex; gap: 12px; counter-increment: deck;">
+                                    <span style="color: var(--primary); font-weight: 600; min-width: 30px;">6.</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);"><strong style="color: white;">Team</strong> - Why are you the ones to execute?</span>
+                                </li>
+                                <li style="display: flex; gap: 12px; counter-increment: deck;">
+                                    <span style="color: var(--primary); font-weight: 600; min-width: 30px;">7.</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);"><strong style="color: white;">The Ask</strong> - How much funding and what for?</span>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXPORT SECTION -->
+                <div class="section" id="export">
+                    <div style="width: 100%; text-align: center;">
+                        <h2 style="font-size: 32px; margin-bottom: 40px;">Export Your Blueprint</h2>
+                        <div class="export-grid">
+                            <div class="export-card" onclick="downloadFile('roadmap', 'BuildMind_7_Day_Roadmap.txt')">
+                                <div class="export-icon">📄</div>
+                                <div class="export-title">Roadmap PDF</div>
+                                <div class="export-desc">7-day execution plan</div>
+                                <div style="font-size: 11px; color: var(--primary); margin-top: 8px;">↓ Download</div>
+                            </div>
+                            <div class="export-card" onclick="downloadFile('pitch', 'BuildMind_Pitch_Outline.txt')">
+                                <div class="export-icon">📊</div>
+                                <div class="export-title">Pitch Outline</div>
+                                <div class="export-desc">Investor presentation</div>
+                                <div style="font-size: 11px; color: var(--primary); margin-top: 8px;">↓ Download</div>
+                            </div>
+                            <div class="export-card" onclick="downloadFile('landing', 'BuildMind_Landing_Copy.txt')">
+                                <div class="export-icon">✍️</div>
+                                <div class="export-title">Landing Copy</div>
+                                <div class="export-desc">Website content</div>
+                                <div style="font-size: 11px; color: var(--primary); margin-top: 8px;">↓ Download</div>
+                            </div>
+                            <div class="export-card" onclick="downloadFile('tech', 'BuildMind_Tech_Stack.txt')">
+                                <div class="export-icon">⚙️</div>
+                                <div class="export-title">Tech Stack</div>
+                                <div class="export-desc">Architecture & tools</div>
+                                <div style="font-size: 11px; color: var(--primary); margin-top: 8px;">↓ Download</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FINAL SECTION -->
+                <div class="section" id="final">
+                    <div class="final-message">
+                        <h1 class="final-title">Your Company is Ready</h1>
+                        <p class="final-desc">You now have a complete blueprint to turn your idea into reality. The next 30 days will define your trajectory. Execute with conviction.</p>
+                        <div class="form-container" style="text-align: left; margin-top: 40px;">
+                            <h3 style="color: var(--primary); margin-bottom: 16px;">Next 30 Days</h3>
+                            <ul style="list-style: none; gap: 12px; display: flex; flex-direction: column;">
+                                <li style="display: flex; gap: 12px;">
+                                    <span style="color: var(--primary); font-weight: 600;">Week 1</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">Build MVP core features + land first 10 users</span>
+                                </li>
+                                <li style="display: flex; gap: 12px;">
+                                    <span style="color: var(--primary); font-weight: 600;">Week 2</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">Iterate based on feedback + launch public beta</span>
+                                </li>
+                                <li style="display: flex; gap: 12px;">
+                                    <span style="color: var(--primary); font-weight: 600;">Week 3</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">Grow to 100+ users + refine product</span>
+                                </li>
+                                <li style="display: flex; gap: 12px;">
+                                    <span style="color: var(--primary); font-weight: 600;">Week 4</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">Formalize company + investor meetings</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <button class="btn btn-large" style="margin-top: 30px;" onclick="goToDashboard()">Return to Dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const section = this.dataset.section;
+                navigateTo(section);
+            });
+        });
+
+        function navigateTo(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            document.querySelector(`[data-section="${section}"]`).classList.add('active');
+        }
+
+        // Launch Toggle
+        document.getElementById('launchToggle').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.documentElement.classList.toggle('launch-mode-active');
+        });
+
+        // Checkbox toggle
+        function toggleCheck(checkbox) {
+            checkbox.classList.toggle('checked');
+            const parent = checkbox.closest('.day-card-content');
+            const total = parent.querySelectorAll('.checklist-checkbox').length;
+            const checked = parent.querySelectorAll('.checklist-checkbox.checked').length;
+            const percent = Math.round((checked / total) * 100);
+            parent.querySelector('.progress-ring').textContent = percent + '%';
+        }
+
+        // Form submission
+        function generateCompany() {
+            const idea = document.getElementById('ideaDesc').value;
+            if (!idea.trim()) {
+                alert('Please describe your idea');
+                return;
+            }
+            navigateTo('roadmap');
+        }
+
+        // Proceed to next day
+        function proceedToDay(dayNumber) {
+            const scrollTarget = document.querySelectorAll('.day-card')[dayNumber - 1];
+            if (scrollTarget) {
+                scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                scrollTarget.querySelector('.day-card-content').style.animation = 'none';
+                setTimeout(() => {
+                    scrollTarget.querySelector('.day-card-content').style.animation = '';
+                }, 10);
+            }
+        }
+
+        // Navigation helpers
+        function goToFinal() {
+            navigateTo('final');
+        }
+
+        function goToDashboard() {
+            navigateTo('dashboard');
+        }
+
+        // Export file content
+        const exportData = {
+            roadmap: `BUILDMIND AI - 7-DAY EXECUTION BLUEPRINT
+
+DAY 1: IDEA VALIDATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Objective: Validate your problem statement and customer segment
+Timeline: 24 hours
+Impact: Confirms market opportunity
+
+TASKS:
+✓ Identify target customer segment (demographic, psychographic)
+✓ Conduct 5 discovery interviews with potential users
+✓ Document problem-solution fit evidence
+✓ Create customer persona document
+
+MILESTONES:
+• Interview transcript notes (5)
+• Customer segment profile
+• Problem statement validation
+• Initial traction evidence
+
+
+DAY 2: MVP DEFINITION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Objective: Define your minimum viable product (MVP)
+Timeline: 24 hours
+Impact: Clarifies product scope and reduces scope creep
+
+TASKS:
+✓ Brainstorm all potential features (50+)
+✓ Apply MoSCoW prioritization: Must, Should, Could, Won't
+✓ Identify core 3 features for MVP
+✓ Create feature roadmap for 12 months
+
+MILESTONES:
+• Feature matrix
+• MVP scope document
+• Feature prioritization framework
+• 12-month product roadmap
+
+
+DAY 3: TECH ARCHITECTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Objective: Design scalable, proven tech stack
+Timeline: 24 hours
+Impact: Sets foundation for rapid development
+
+TASKS:
+✓ Select frontend framework (React, Vue, Svelte)
+✓ Choose backend (Node.js/Express, Python/FastAPI, Go)
+✓ Pick database (PostgreSQL for SQL, MongoDB for NoSQL)
+✓ Plan deployment infrastructure (AWS, Vercel, Railway)
+✓ Document system architecture diagram
+
+MILESTONES:
+• Tech stack decision document
+• Architecture diagram
+• Database schema (initial)
+• Deployment pipeline plan
+
+
+DAY 4: BRANDING & LANDING PAGE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Objective: Build brand identity and conversion landing page
+Timeline: 24 hours
+Impact: Establishes market presence and captures early users
+
+TASKS:
+✓ Define brand positioning (1 sentence)
+✓ Create brand messaging framework (Problem → Solution → Impact)
+✓ Design landing page with CTA
+✓ Set up email waitlist/newsletter system
+✓ Create social media presence
+
+MILESTONES:
+• Brand guidelines document
+• Landing page (live)
+• Email capture system
+• Social media profiles
+
+
+DAY 5: MONETIZATION STRATEGY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Objective: Define revenue model and unit economics
+Timeline: 24 hours
+Impact: Proves business viability and scalability
+
+TASKS:
+✓ Choose pricing model (SaaS, marketplace, subscription, freemium)
+✓ Calculate customer acquisition cost (CAC)
+✓ Project customer lifetime value (LTV)
+✓ Define break-even point
+✓ Create financial model (12-month projection)
+
+MILESTONES:
+• Pricing strategy document
+• Unit economics model
+• 12-month financial projection
+• Break-even analysis
+
+
+DAY 6: PITCH & GO-TO-MARKET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Objective: Craft investor pitch and GTM strategy
+Timeline: 24 hours
+Impact: Ready for fundraising and customer acquisition
+
+TASKS:
+✓ Build 7-slide pitch deck (Problem, Solution, Market, Business, Team, Ask, Vision)
+✓ Write 2-minute pitch script
+✓ Draft GTM strategy (channels, messaging, timeline)
+✓ Identify target investors or customers
+✓ Prepare FAQ document
+
+MILESTONES:
+• Pitch deck (7 slides)
+• Pitch script
+• GTM strategy document
+• Investor/customer target list
+
+
+DAY 7: LAUNCH READINESS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Objective: Final review and 30-day execution plan
+Timeline: 24 hours
+Impact: Ready to launch and scale
+
+TASKS:
+✓ Review and finalize all Day 1-6 deliverables
+✓ Conduct internal launch readiness review
+✓ Prepare 30-day execution roadmap
+✓ Set up metrics dashboard
+✓ Schedule investor meetings / customer interviews
+
+MILESTONES:
+• All 6 previous documents completed
+• Launch readiness checklist
+• 30-day execution plan
+• Metrics & KPI dashboard
+• Launch date set
+
+
+═════════════════════════════════════════════════════════
+Generated by BuildMind AI - Your AI Founder Operating System
+Execute with conviction. Build with purpose.
+═════════════════════════════════════════════════════════`,
+
+            pitch: `BUILDMIND AI - INVESTOR PITCH OUTLINE
+
+SLIDE 1: THE PROBLEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Define the pain point your users face
+• Quantify the problem (% of market affected, pain points)
+• Show why existing solutions fall short
+• Why now? (market timing, trends)
+
+Example:
+"Founders spend 6 months building company infrastructure instead of product.
+78% of startups fail due to poor planning, not bad ideas.
+Existing tools are fragmented and require hiring consultants."
+
+
+SLIDE 2: YOUR SOLUTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Clear, compelling value proposition
+• How you solve the problem differently
+• Your competitive advantage (defensible moat)
+• Product demo or walkthrough
+
+
+SLIDE 3: MARKET SIZE (TAM / SAM / SOM)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Total Addressable Market (TAM): $50B+ global startup market
+• Serviceable Addressable Market (SAM): $5B North America
+• Serviceable Obtainable Market (SOM): $100M year 5 target
+
+Show market trends, growth rates, and why this market is expanding
+
+
+SLIDE 4: BUSINESS MODEL & TRACTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Business Model:
+• Revenue streams (subscription, one-time, licensing)
+• Pricing tiers and unit economics
+• Customer acquisition strategy
+• Path to profitability
+
+Traction (what you've achieved):
+• Users / revenue to date
+• Growth rate (MoM, YoY)
+• Customer testimonials or case studies
+• Press mentions or partnerships
+
+
+SLIDE 5: TEAM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Key Team Members:
+• CEO: Background, experience, why they're the right founder
+• CTO: Technical vision, past successes
+• Other key hires or advisors
+
+Why this team will win:
+• Relevant experience in this space
+• Complementary skills
+• Track record of execution
+• Network and relationships
+
+
+SLIDE 6: THE ASK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Funding Request:
+• Amount seeking: $X million
+• Use of funds: Product development, marketing, hiring, runway
+• Dilution and valuation
+• Timeline to next milestone
+
+
+SLIDE 7: VISION & CALL TO ACTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Long-term vision: Where will you be in 10 years?
+• Impact: How many founders will you help?
+• Call to action: "Let's change how startups are built"
+
+Closing statement that's memorable and inspiring.
+
+
+═════════════════════════════════════════════════════════
+PITCH DECK BEST PRACTICES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Keep slides clean and visual (minimal text)
+✓ Tell a story, not a list
+✓ Practice pitch 10+ times until conversational
+✓ Anticipate investor questions
+✓ Bring supporting data (appendix)
+✓ Practice 2-minute version for elevator pitches
+✓ Have one-pager ready to leave behind
+✓ Eye contact and enthusiasm matter
+
+Typical pitch meeting: 20 min presentation + 40 min Q&A
+
+═════════════════════════════════════════════════════════
+Generated by BuildMind AI - Your AI Founder Operating System
+Execute with conviction. Build with purpose.
+═════════════════════════════════════════════════════════`,
+
+            landing: `BUILDMIND AI - LANDING PAGE COPY
+
+HERO SECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Headline: "Turn Your Idea Into a Company Blueprint in 7 Days"
+
+Subheading: "BuildMind AI helps founders build complete business plans, 
+validate ideas, and launch with confidence. No guessing. No wasted time."
+
+CTA Button: "Start Your Blueprint (Free)"
+
+
+VALUE PROPOSITIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ From Idea to Launch in 7 Days
+Transform your rough concept into a complete, investor-ready business blueprint
+
+✓ AI-Powered Guidance
+Get intelligent insights at every step. Our AI analyzes your idea and guides decisions
+
+✓ Structured Execution
+Follow a proven 7-day system designed by founders and investors
+
+✓ Investor-Ready Output
+Export pitch decks, financial models, tech specs, and GTM strategies
+
+✓ Startup Essentials Covered
+Ideas → MVP → Tech → Branding → Business Model → Pitch → Launch
+
+✓ Community & Support
+Connect with other founders building their startups
+
+
+HOW IT WORKS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: Describe Your Idea
+Share your problem, target users, budget, and timeline
+
+STEP 2: Follow 7-Day Blueprint
+Day 1-2: Validate idea and define MVP
+Day 3-4: Build tech and branding
+Day 5-6: Monetization and pitch strategy
+Day 7: Launch readiness and execution plan
+
+STEP 3: Export Your Blueprint
+Download roadmaps, pitch decks, financial models, and GTM strategies
+
+STEP 4: Execute
+Use the blueprint to build your startup with confidence
+
+
+FEATURES HIGHLIGHT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 7-Day Structured Roadmap
+Guided step-by-step execution plan with deliverables and milestones
+
+💡 AI-Powered Insights
+Smart recommendations based on your idea, market, and competition
+
+📊 Pitch Deck Generator
+Professional investor pitch in minutes, not weeks
+
+💰 Financial Modeling
+Pricing strategy, unit economics, and 12-month projections
+
+🎨 Branding Framework
+Brand positioning, messaging, and landing page template
+
+⚙️ Tech Stack Recommendations
+Proven technology selections for rapid development
+
+📥 One-Click Export
+Download all deliverables as professional documents
+
+
+TESTIMONIALS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"We went from idea to investor pitch in 5 days. BuildMind saved us 3 months."
+— Sarah Chen, Founder at TechFlow
+
+"This is like having a co-founder and mentor in one platform."
+— Alex Rodriguez, CEO at DataSync
+
+"The structured approach removed all the guesswork. We knew exactly what to do next."
+— Priya Sharma, Founder at CloudTools
+
+
+PRICING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STARTER
+Free
+• 1 blueprint
+• Basic roadmap
+• Export documents
+
+FOUNDER
+$29/month
+• Unlimited blueprints
+• AI-powered insights
+• Advanced exports
+• Priority support
+
+INVESTOR
+$99/month
+• Everything in Founder
+• Pitch deck toolkit
+• Financial modeling
+• Investor connections
+
+
+CTA SECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Ready to build your startup the right way?
+
+Button: "Start Building (Free - No Credit Card)"
+
+Secondary: "See demo" or "Join the waitlist"
+
+
+FOOTER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+About | Blog | Pricing | Investor Login | Contact | Privacy | Terms
+
+Follow us: LinkedIn | Twitter | Product Hunt
+
+
+═════════════════════════════════════════════════════════
+Generated by BuildMind AI - Your AI Founder Operating System
+Execute with conviction. Build with purpose.
+═════════════════════════════════════════════════════════`,
+
+            tech: `BUILDMIND AI - RECOMMENDED TECH STACK
+
+FRONTEND (UI/UX Layer)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Framework: React 18+ or Next.js 14+
+Why: Industry standard, massive ecosystem, fast development
+
+UI Library: Tailwind CSS + shadcn/ui
+Why: Rapid component development, beautiful defaults
+
+State Management: TanStack Query (React Query) or Zustand
+Why: Efficient data fetching and global state management
+
+Animation: Framer Motion
+Why: Smooth, performant animations without bloat
+
+
+BACKEND (API Layer)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Framework: Node.js + Express or Python + FastAPI
+Why: Fast development, great for MVPs, proven at scale
+
+Alternative: Go (if performance critical)
+Why: Lightning-fast, efficient, perfect for high-traffic APIs
+
+API Design: REST with OpenAPI/Swagger documentation
+
+Authentication: JWT tokens with secure refresh flow
+
+
+DATABASE (Data Layer)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Primary: PostgreSQL 14+
+Why: Reliable, scalable, powerful query language, great ecosystem
+
+Caching: Redis
+Why: Session storage, real-time features, performance boost
+
+Search: Elasticsearch or MeiliSearch
+Why: Fast, accurate full-text search capabilities
+
+
+INFRASTRUCTURE & DEPLOYMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Hosting Options:
+• Vercel (for Next.js frontend) - $0-20/month
+• Railway (backend + database) - $5-50/month
+• AWS (for scalability) - Pay-as-you-go
+• Digital Ocean (budget-friendly) - $5-20/month
+
+CDN: Cloudflare
+Why: DDoS protection, caching, performance boost
+
+DNS: Route 53 (AWS) or Cloudflare
+Why: Reliable, fast DNS resolution
+
+
+DEVOPS & TOOLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Version Control: Git + GitHub
+Why: Industry standard, great collaboration
+
+CI/CD Pipeline: GitHub Actions
+Why: Free, integrated, reliable automated testing and deployment
+
+Monitoring: Sentry (error tracking) + LogRocket (user behavior)
+Why: Catch bugs before users do
+
+Analytics: Mixpanel or Amplitude
+Why: Understand user behavior and product metrics
+
+
+PAYMENT & BILLING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Payment Processor: Stripe
+Why: Most flexible, reliable, best documentation
+
+Billing Engine: Stripe Billing or Supabase
+Why: Automated subscriptions, invoicing, tax handling
+
+
+ADDITIONAL SERVICES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Email Service: SendGrid or Resend
+Why: Reliable transactional emails and newsletters
+
+Storage: AWS S3 or Supabase Storage
+Why: Scalable file uploads, backups, media
+
+SMS (optional): Twilio
+Why: Notifications, OTP, user communication
+
+AI/LLM: OpenAI API
+Why: GPT-4 for intelligent features, embeddings for search
+
+
+TECH STACK TOTAL COST (MVP)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Month 1 (Free tier + minimal): $5-20
+• Vercel: Free
+• Railway: Free tier
+• Stripe: 2.9% + $0.30 per transaction
+• Sendgrid: Free (100 emails/day)
+• GitHub: Free
+• Sentry: Free tier
+
+Month 6 (Scaling): $50-150
+Month 12 (Growth): $200-500+
+
+
+RECOMMENDED DEV TOOLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Code Editor: VS Code
+IDE: WebStorm (paid) or Code Editor + Extensions
+Database Client: DBeaver or pgAdmin
+API Testing: Postman or Insomnia
+Collaboration: Figma (design), Notion (docs), Linear (issues)
+
+
+DEVELOPMENT TIMELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Week 1-2: Setup infrastructure, authentication, DB schema
+Week 3-4: Core features development
+Week 5-6: Testing, security hardening
+Week 7-8: Deployment, monitoring, optimization
+Week 9-10: Beta launch, user feedback
+Week 11-12: Refinements, public launch
+
+
+═════════════════════════════════════════════════════════
+ARCHITECTURE DIAGRAM:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────┐
+│  User Browser                                       │
+│  ┌─────────────────────────────────────────────┐   │
+│  │ React/Next.js Frontend                      │   │
+│  │ (Vercel CDN)                                │   │
+│  └─────────────────────────────────────────────┘   │
+└────────────────┬────────────────────────────────────┘
+                 │
+         ┌───────▼────────┐
+         │  Cloudflare    │
+         │  (DDoS/Cache)  │
+         └────────┬───────┘
+                  │
+    ┌─────────────┼─────────────┐
+    │             │             │
+┌───▼────┐  ┌────▼─────┐  ┌───▼─────┐
+│ Stripe │  │ SendGrid  │  │ Sentry  │
+│Payment │  │  Email    │  │ Errors  │
+└────────┘  └───────────┘  └─────────┘
+            
+         ┌──────────────────┐
+         │  API Backend     │
+         │ Node/Python      │
+         │ (Railway/AWS)    │
+         └────────┬─────────┘
+                  │
+         ┌────────┴─────────┐
+         │                  │
+     ┌───▼────┐        ┌───▼────┐
+     │PostgreSQL       │ Redis  │
+     │ Database        │ Cache  │
+     └────────┘        └────────┘
+
+
+═════════════════════════════════════════════════════════
+Generated by BuildMind AI - Your AI Founder Operating System
+Execute with conviction. Build with purpose.
+═════════════════════════════════════════════════════════`
+        };
+
+        // Download function
+        function downloadFile(type, filename) {
+            const content = exportData[type];
+            if (!content) {
+                alert('Content not found');
+                return;
+            }
+
+            // Create blob and download
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+        }
+
+        // Animate status text
+        const statusText = document.querySelector('.status-text');
+        const messages = ['Analyzing founder intent…', 'Structuring company blueprint…', 'Finalizing execution plan…'];
+        let msgIndex = 0;
+
+        setInterval(() => {
+            msgIndex = (msgIndex + 1) % messages.length;
+            statusText.textContent = messages[msgIndex];
+        }, 3000);
+    </script>
+</body>
+</html>
